@@ -1,3 +1,9 @@
+enum Part {
+    Tree,
+    Ball,
+    Star,
+}
+
 fn main() {
     let height: u32 = 10;
     draw_tree(height);
@@ -16,3 +22,4 @@ fn draw_tree(rows: u32) -> () {
         print!("\n")
     }
 }
+
