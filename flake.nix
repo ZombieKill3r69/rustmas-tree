@@ -25,25 +25,5 @@
             };
           };
         });
-
-      devShells = forAllSystems (system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in {
-          default = pkgs.mkShell {
-            packages = with pkgs; [
-              rustc
-              cargo
-              rustfmt
-              clippy
-              rust-analyzer
-              fish
-            ];
-
-            shellHook = ''
-              exec fish
-            '';
-          };
-        });
     };
 }
