@@ -1,8 +1,4 @@
-enum Part {
-    Tree,
-    Ball,
-    Star,
-}
+use rand::{RngExt, rng};
 
 fn main() {
     let height: u32 = 10;
@@ -16,20 +12,24 @@ fn draw_tree(rows: u32) -> () {
         }
 
         for _ in 0..(2 * row - 1) {
-            print!("{}", gen_part(Part::Tree));
+            print!("{}", gen_part());
         }
 
         print!("\n")
     }
 }
 
-fn gen_part(part: Part) -> String {
+fn gen_part() -> String {
 
-    match part {
-        Part::Tree => "`",
-        Part::Ball => "O",
-        Part::Star => "*",
-    }.to_string()
+    let rand_num: u8 = rng().random_range(1..=100);
+    let mut part: String = String::new();
 
+    if (0..=80).contains(&rand_num) {
+        part.push('`');
+    } else {
+        part.push('O');
+    }
+
+    part
 }
 
