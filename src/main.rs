@@ -16,10 +16,20 @@ fn draw_tree(rows: u32) -> () {
         }
 
         for _ in 0..(2 * row - 1) {
-            print!("`")
+            print!("{}", gen_part(Part::Tree));
         }
 
         print!("\n")
     }
+}
+
+fn gen_part(part: Part) -> String {
+
+    match part {
+        Part::Tree => "`",
+        Part::Ball => "O",
+        Part::Star => "*",
+    }.to_string()
+
 }
 
