@@ -6,6 +6,7 @@ fn main() {
 }
 
 fn draw_tree(rows: u32) -> () {
+    // Draw tree
     for row in 1..rows {
         for _ in 0..rows - row {
             print!(" ");
@@ -16,6 +17,15 @@ fn draw_tree(rows: u32) -> () {
         }
 
         print!("\n")
+    }
+
+    // Draw pot/stump
+    let mut trunck_offset: u32 = 0;
+    for _ in 1..(rows / 5) {
+        for _ in 0..trunck_offset {
+            print!(" ")
+        }
+        print!("#")
     }
 }
 
