@@ -1,8 +1,25 @@
+use std::sync::OnceLock;
 use rand::{RngExt, rng};
 
+struct Config {
+    rows: u32,
+}
+
+static CONFIG: OnceLock<Config> = OnceLock::new();
+
 fn main() {
-    let height: u32 = 10;
+    let height: u32 = manage_arguments().rows;
     draw_tree(height);
+}
+
+fn manage_arguments() -> &'static Config {
+    let args: Vec<String> = std::env::args().collect();
+
+    CONFIG.get_or_init(|| Config {
+        rows: args.get(1)
+            .and_then(|arg| arg.trim().parse().ok())
+            .unwrap_or(10), // Default to 10
+    })
 }
 
 fn draw_tree(rows: u32) -> () {
