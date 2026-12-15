@@ -79,11 +79,10 @@ fn gen_part() -> String {
     let mut part: String = String::new();
 
     if (0..=81).contains(&rand_num) {
-        part.push('`');
+        part.push_str("\x1b[32m`\x1b[0m");
     } else {
-        part.push('O');
+        part.push_str("\x1b[31mO\x1b[0m");
     }
-
     part
 }
 
