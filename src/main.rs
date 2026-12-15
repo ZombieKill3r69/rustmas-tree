@@ -52,7 +52,7 @@ fn get_args() -> &'static Config {
     CONFIG.get().expect("set_args() must be called first")
 }
 
-fn draw_tree(rows: u32) -> () {
+fn draw_tree(rows: u32) {
     // Draw tree
     for row in 1..=rows {
         for _ in 0..rows - row {
