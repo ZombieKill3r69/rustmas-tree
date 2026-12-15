@@ -4,6 +4,7 @@ use rand::{RngExt, rng};
 #[derive(Debug)]
 struct Config {
     rows: u32,
+    star: bool,
 }
 
 // Make avalable across the whole program
@@ -17,11 +18,26 @@ fn main() {
 
 // Populate all of the configuration options
 fn set_args(args: &[String]) {
+
+    let mut rows: u32 = 0; // -r
+    let mut star: bool = false; // -s
+
+    for (index, arg) in args.iter().enumerate() {
+        if arg == "-r" || arg == "--rows" {
+            rows = args
+                .get(index + 1)
+                .and_then(|arg| arg.trim().parse::<u32>().ok())
+                .unwrap_or(10);
+        } else if arg == "-s" || arg == "--star" {
+            star = true
+        } else if arg == "-h" || arg == "--help" {
+            println!("Sorry i cant help you")
+        }
+    }
+
     let config = Config {
-        rows: args
-            .get(1)
-            .and_then(|arg| arg.trim().parse::<u32>().ok())
-            .unwrap_or(10),
+        rows: rows,
+        star: star,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
@@ -33,6 +49,7 @@ fn get_args() -> &'static Config {
 
 fn draw_tree(rows: u32) -> () {
     // Draw tree
+    println!("{rows}");
     for row in 1..=rows {
         for _ in 0..rows - row {
             print!(" ");
@@ -61,7 +78,7 @@ fn gen_part() -> String {
     let rand_num: u8 = rng().random_range(1..=100);
     let mut part: String = String::new();
 
-    if (0..=80).contains(&rand_num) {
+    if (0..=81).contains(&rand_num) {
         part.push('`');
     } else {
         part.push('O');
