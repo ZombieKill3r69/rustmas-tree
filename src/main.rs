@@ -1,25 +1,34 @@
 use std::sync::OnceLock;
 use rand::{RngExt, rng};
 
+#[derive(Debug)]
 struct Config {
     rows: u32,
 }
 
+// Make avalable across the whole program
 static CONFIG: OnceLock<Config> = OnceLock::new();
 
 fn main() {
-    let height: u32 = manage_arguments().rows;
-    draw_tree(height);
+    let args: Vec<String> = std::env::args().collect();
+    set_args(&args);
+    draw_tree(get_args().rows);
 }
 
-fn manage_arguments() -> &'static Config {
-    let args: Vec<String> = std::env::args().collect();
+// Populate all of the configuration options
+fn set_args(args: &[String]) {
+    let config = Config {
+        rows: args
+            .get(1)
+            .and_then(|arg| arg.trim().parse::<u32>().ok())
+            .unwrap_or(10),
+    };
 
-    CONFIG.get_or_init(|| Config {
-        rows: args.get(1)
-            .and_then(|arg| arg.trim().parse().ok())
-            .unwrap_or(10), // Default to 10
-    })
+    CONFIG.set(config).expect("CONFIG was already set");
+}
+
+fn get_args() -> &'static Config {
+    CONFIG.get().expect("set_args() must be called first")
 }
 
 fn draw_tree(rows: u32) -> () {
