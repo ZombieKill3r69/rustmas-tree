@@ -5,6 +5,7 @@ use rand::{RngExt, rng};
 struct Config {
     rows: u32,
     star: bool,
+    color: bool,
 }
 
 // Make avalable across the whole program
@@ -21,6 +22,7 @@ fn set_args(args: &[String]) {
 
     let mut rows: u32 = 0; // -r
     let mut star: bool = false; // -s
+    let mut color: bool = false; // -c
 
     for (index, arg) in args.iter().enumerate() {
         if arg == "-r" || arg == "--rows" {
@@ -30,6 +32,8 @@ fn set_args(args: &[String]) {
                 .unwrap_or(10);
         } else if arg == "-s" || arg == "--star" {
             star = true
+        } else if arg == "-c" || arg == "--color" || arg == "--colour" {
+            color = true;
         } else if arg == "-h" || arg == "--help" {
             println!("Sorry i cant help you")
         }
@@ -38,6 +42,7 @@ fn set_args(args: &[String]) {
     let config = Config {
         rows: rows,
         star: star,
+        color: color,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
@@ -49,7 +54,6 @@ fn get_args() -> &'static Config {
 
 fn draw_tree(rows: u32) -> () {
     // Draw tree
-    println!("{rows}");
     for row in 1..=rows {
         for _ in 0..rows - row {
             print!(" ");
@@ -78,11 +82,20 @@ fn gen_part() -> String {
     let rand_num: u8 = rng().random_range(1..=100);
     let mut part: String = String::new();
 
-    if (0..=81).contains(&rand_num) {
-        part.push_str("\x1b[32m`\x1b[0m");
+    if get_args().color {
+        if (0..=81).contains(&rand_num) {
+            part.push_str("\x1b[32m`\x1b[0m");
+        } else {
+            part.push_str("\x1b[31mO\x1b[0m");
+        }
     } else {
-        part.push_str("\x1b[31mO\x1b[0m");
+        if (0..=81).contains(&rand_num) {
+            part.push_str("`");
+        } else {
+            part.push_str("O");
+        }
     }
+
     part
 }
 
