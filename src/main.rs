@@ -7,7 +7,7 @@ fn main() {
 
 fn draw_tree(rows: u32) -> () {
     // Draw tree
-    for row in 1..rows {
+    for row in 1..=rows {
         for _ in 0..rows - row {
             print!(" ");
         }
@@ -20,13 +20,14 @@ fn draw_tree(rows: u32) -> () {
     }
 
     // Draw pot/stump
-    let mut trunck_offset: u32 = 0;
-    for _ in 1..(rows / 5) {
-        for _ in 0..trunck_offset {
-            print!(" ")
-        }
-        print!("#")
+    for _ in 1..calc_trunc_offset(rows) {
+        print!(" ")
     }
+    print!("#")
+}
+
+fn calc_trunc_offset(n: u32) -> u32 {
+    return 2 * n / 2
 }
 
 fn gen_part() -> String {
