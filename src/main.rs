@@ -14,12 +14,12 @@ static CONFIG: OnceLock<Config> = OnceLock::new();
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    set_args(&args);
+    set_config(&args);
     draw_tree(config().rows);
 }
 
 // Populate all of the configuration options
-fn set_args(args: &[String]) {
+fn set_config(args: &[String]) {
 
     // Set default values for config
     let mut rows: u32 = 10; // -r, defaults to 10
