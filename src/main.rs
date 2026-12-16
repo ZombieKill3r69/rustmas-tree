@@ -1,10 +1,9 @@
-use std::{process::exit, sync::OnceLock, thread::sleep, time::Duration};
+use std::{ops::Index, process::exit, sync::OnceLock, thread::sleep, time::Duration};
 use rand::{RngExt, random_range, rng};
 
 #[derive(Debug)]
 struct Config {
     star:        bool,
-    color:       bool,
     rows:        u32,
     fullscreen:  bool,
 }
@@ -24,7 +23,6 @@ fn set_config(args: &[String]) {
     // Set default values for config
     let mut rows: u32 = 10; // -r, defaults to 10
     let mut star: bool = false; // -s
-    let mut color: bool = false; // -c
     let mut fullscreen: bool = false; // -f
 
     // Iterate through the vector and look for flags
@@ -36,8 +34,6 @@ fn set_config(args: &[String]) {
                 .unwrap_or(10);
         } else if arg == "-s" || arg == "--star" {
             star = true
-        } else if arg == "-c" || arg == "--color" || arg == "--colour" {
-            color = true;
         } else if arg == "-f" || arg == "-fullscreen" {
             fullscreen = true
         } else if arg == "-h" || arg == "--help" {
@@ -48,7 +44,6 @@ fn set_config(args: &[String]) {
 
     let config = Config {
         star: star,
-        color: color,
         rows: rows,
         fullscreen: fullscreen,
     };
@@ -62,11 +57,12 @@ fn config() -> &'static Config {
 
 fn animation_loop() {
     println!("{}", random_range(0..100));
-    let tree: String = gen_tree();
+    let mut tree: String = gen_tree();
 
     loop {
         clear_terminal();
         print!("{}", tree);
+        tree = randomize_light_color(tree);
         sleep(Duration::from_millis(1000));
     }
 }
@@ -127,21 +123,33 @@ fn gen_part() -> String {
     let rand_num: u8 = rng().random_range(1..=100);
     let mut part: String = String::new();
 
-    if config().color {
-        if (0..=81).contains(&rand_num) {
-            part.push_str("\x1b[32m`\x1b[0m");
-        } else {
-            part.push_str("\x1b[31mO\x1b[0m");
-        }
+    if (0..=81).contains(&rand_num) {
+        part.push_str("\x1b[32m`\x1b[0m");
     } else {
-        if (0..=81).contains(&rand_num) {
-            part.push_str("`");
-        } else {
-            part.push_str("O");
-        }
+        part.push_str("\x1b[31mO\x1b[0m");
     }
 
     part
+}
+
+fn randomize_light_color(input: String) -> String {
+
+    let mut output: String = String::new();
+    let options: [String; 3] = [
+        String::from("\x1b[91mO\x1b[0m"),
+        String::from("\x1b[94mO\x1b[0m"),
+        String::from("\x1b[92mO\x1b[0m"),
+    ];
+
+    for char in input.chars() {
+        if char == 'O' {
+            output.push_str(&options.index(random_range(0..=2)));
+        } else {
+            output.push(char);
+        }
+    }
+
+    output
 }
 
 fn clear_terminal() {
