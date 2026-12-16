@@ -1,4 +1,4 @@
-use std::{sync::OnceLock, thread::sleep, time::Duration};
+use std::{process::exit, sync::OnceLock, thread::sleep, time::Duration};
 use rand::{RngExt, random_range, rng};
 
 #[derive(Debug)]
@@ -41,7 +41,8 @@ fn set_config(args: &[String]) {
         } else if arg == "-f" || arg == "-fullscreen" {
             fullscreen = true
         } else if arg == "-h" || arg == "--help" {
-            println!("Sorry i cant help you")
+            println!("Sorry i cant help you");
+            exit(0x6969);
         }
     }
 
