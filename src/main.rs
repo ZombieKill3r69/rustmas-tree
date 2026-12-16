@@ -1,5 +1,5 @@
-use std::sync::OnceLock;
-use rand::{RngExt, rng};
+use std::{sync::OnceLock, thread::sleep, time::Duration};
+use rand::{RngExt, random_range, rng};
 
 #[derive(Debug)]
 struct Config {
@@ -15,7 +15,7 @@ static CONFIG: OnceLock<Config> = OnceLock::new();
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     set_config(&args);
-    draw_tree(config().rows);
+    animation_loop();
 }
 
 // Populate all of the configuration options
@@ -59,39 +59,62 @@ fn config() -> &'static Config {
     CONFIG.get().expect("set_args() must be called first")
 }
 
-fn draw_tree(rows: u32) {
+fn animation_loop() {
+    println!("{}", random_range(0..100));
+    let tree: String = gen_tree();
+
+    loop {
+        clear_terminal();
+        print!("{}", tree);
+        sleep(Duration::from_millis(1000));
+    }
+}
+
+fn gen_tree() -> String {
+
+    let rows: u32 = config().rows;
+    let mut tree: String = String::new();
 
     // Draw tree
     for row in 1..=rows {
 
+        // Add star if needed
         if row == 1 && config().star {
-            draw_star(rows - row);
+            tree.push_str(&draw_star(rows - row));
             continue;
         }
 
+        // Add whitespace buffer
         for _ in 0..rows - row {
-            print!(" ");
+            tree.push(' ');
         }
 
+        // Add tree
         for _ in 0..(2 * row - 1) {
-            print!("{}", gen_part());
+            tree.push_str(&gen_part());
         }
 
-        print!("\n")
+        tree.push('\n'); // Newline becuase println! is not used
     }
 
     // Draw pot/stump
     for _ in 1..calc_trunc_offset(rows) {
         print!(" ")
     }
-    print!("#")
+    tree.push('#');
+
+    return tree
 }
 
-fn draw_star(n: u32) {
+fn draw_star(n: u32) -> String {
+    let mut string: String = String::new();
+
     for _ in 0..(2 * n / 2) {
-        print!(" ");
+        string.push(' ');
     }
     println!("\x1b[93m*\x1b[0m");
+
+    string
 }
 
 fn calc_trunc_offset(n: u32) -> u32 {
@@ -118,5 +141,9 @@ fn gen_part() -> String {
     }
 
     part
+}
+
+fn clear_terminal() {
+    print!("\x1B[2J\x1B[H");
 }
 
