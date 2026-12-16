@@ -53,8 +53,15 @@ fn config() -> &'static Config {
 }
 
 fn draw_tree(rows: u32) {
+
     // Draw tree
     for row in 1..=rows {
+
+        if row == 1 && config().star {
+            draw_star(rows - row);
+            continue;
+        }
+
         for _ in 0..rows - row {
             print!(" ");
         }
@@ -71,6 +78,13 @@ fn draw_tree(rows: u32) {
         print!(" ")
     }
     print!("#")
+}
+
+fn draw_star(n: u32) {
+    for _ in 0..(2 * n / 2) {
+        print!(" ");
+    }
+    println!("\x1b[93m*\x1b[0m");
 }
 
 fn calc_trunc_offset(n: u32) -> u32 {
