@@ -1,11 +1,12 @@
-use std::{ops::Index, process::exit, sync::OnceLock, thread::sleep, time::Duration};
+use std::{ops::Index, process::exit, sync::OnceLock, thread::sleep, time::Duration, io::stdout};
 use rand::{RngExt, random_range, rng};
 
 #[derive(Debug)]
 struct Config {
     star:        bool,
-    rows:        u32,
     fullscreen:  bool,
+    rows:        u32,
+    tick_rate:  u32
 }
 
 // Make avalable across the whole program
@@ -21,9 +22,10 @@ fn main() {
 fn set_config(args: &[String]) {
 
     // Set default values for config
-    let mut rows: u32 = 10; // -r, defaults to 10
     let mut star: bool = false; // -s
     let mut fullscreen: bool = false; // -f
+    let mut rows: u32 = 10; // -r, defaults to 10
+    let mut tick_rate: u32 = 1000;
 
     // Iterate through the vector and look for flags
     for (index, arg) in args.iter().enumerate() {
@@ -32,9 +34,14 @@ fn set_config(args: &[String]) {
                 .get(index + 1)
                 .and_then(|arg| arg.trim().parse::<u32>().ok())
                 .unwrap_or(10);
+        } else if arg == "-t" || arg == "--tick-rate" {
+            tick_rate = args
+                .get(index + 1)
+                .and_then(|arg| arg.trim().parse::<u32>().ok())
+                .unwrap_or(10);
         } else if arg == "-s" || arg == "--star" {
             star = true
-        } else if arg == "-f" || arg == "-fullscreen" {
+        } else if arg == "-f" || arg == "--fullscreen" {
             fullscreen = true
         } else if arg == "-h" || arg == "--help" {
             println!("Sorry i cant help you");
@@ -44,8 +51,9 @@ fn set_config(args: &[String]) {
 
     let config = Config {
         star: star,
-        rows: rows,
         fullscreen: fullscreen,
+        rows: rows,
+        tick_rate: tick_rate,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
@@ -56,14 +64,13 @@ fn config() -> &'static Config {
 }
 
 fn animation_loop() {
-    println!("{}", random_range(0..100));
     let mut tree: String = gen_tree();
 
     loop {
         clear_terminal();
         print!("{}", tree);
         tree = randomize_light_color(tree);
-        sleep(Duration::from_millis(1000));
+        sleep(Duration::from_millis(config().tick_rate as u64));
     }
 }
 
