@@ -21,11 +21,13 @@ fn main() {
 // Populate all of the configuration options
 fn set_args(args: &[String]) {
 
+    // Set default values for config
     let mut rows: u32 = 10; // -r, defaults to 10
     let mut star: bool = false; // -s
     let mut color: bool = false; // -c
     let mut fullscreen: bool = false; // -f
 
+    // Iterate through the vector and look for flags
     for (index, arg) in args.iter().enumerate() {
         if arg == "-r" || arg == "--rows" {
             rows = args
