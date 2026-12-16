@@ -61,7 +61,7 @@ fn set_config(args: &[String]) {
         fullscreen: fullscreen,
         rows:       rows,
         refresh:    refresh,
-        style:      format,
+        style:      style,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
