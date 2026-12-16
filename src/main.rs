@@ -1,4 +1,4 @@
-use std::{ops::Index, process::exit, sync::OnceLock, thread::sleep, time::Duration, io::stdout};
+use std::{io::{Write, stdout}, ops::Index, process::exit, sync::OnceLock, thread::sleep, time::Duration};
 use rand::{RngExt, random_range, rng};
 
 #[derive(Debug)]
@@ -6,7 +6,7 @@ struct Config {
     star:        bool,
     fullscreen:  bool,
     rows:        u32,
-    tick_rate:  u32
+    refresh:  f32,
 }
 
 // Make avalable across the whole program
@@ -25,7 +25,7 @@ fn set_config(args: &[String]) {
     let mut star: bool = false; // -s
     let mut fullscreen: bool = false; // -f
     let mut rows: u32 = 10; // -r, defaults to 10
-    let mut tick_rate: u32 = 1000;
+    let mut refresh: f32 = 1.0;
 
     // Iterate through the vector and look for flags
     for (index, arg) in args.iter().enumerate() {
@@ -35,10 +35,10 @@ fn set_config(args: &[String]) {
                 .and_then(|arg| arg.trim().parse::<u32>().ok())
                 .unwrap_or(10);
         } else if arg == "-t" || arg == "--tick-rate" {
-            tick_rate = args
+            refresh = args
                 .get(index + 1)
-                .and_then(|arg| arg.trim().parse::<u32>().ok())
-                .unwrap_or(10);
+                .and_then(|arg| arg.trim().parse::<f32>().ok())
+                .unwrap_or(1.0);
         } else if arg == "-s" || arg == "--star" {
             star = true
         } else if arg == "-f" || arg == "--fullscreen" {
@@ -53,7 +53,7 @@ fn set_config(args: &[String]) {
         star: star,
         fullscreen: fullscreen,
         rows: rows,
-        tick_rate: tick_rate,
+        refresh: refresh,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
@@ -64,13 +64,14 @@ fn config() -> &'static Config {
 }
 
 fn animation_loop() {
-    let mut tree: String = gen_tree();
+    let mut frame: String = gen_tree();
 
     loop {
         clear_terminal();
-        print!("{}", tree);
-        tree = randomize_light_color(tree);
-        sleep(Duration::from_millis(config().tick_rate as u64));
+        stdout().write_all(frame.as_bytes());
+        stdout().lock().flush();
+        frame = randomize_light_color(frame);
+        sleep(Duration::from_secs_f32(config().refresh));
     }
 }
 
@@ -81,6 +82,7 @@ fn gen_tree() -> String {
 
     // Draw tree
     for row in 1..=rows {
+        tree.push_str("\x1b[2K");
 
         // Add star if needed
         if row == 1 && config().star {
