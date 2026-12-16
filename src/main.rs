@@ -3,9 +3,9 @@ use rand::{RngExt, rng};
 
 #[derive(Debug)]
 struct Config {
-    rows: u32,
-    star: bool,
-    color: bool,
+    star:        bool,
+    color:       bool,
+    rows:        u32,
 }
 
 // Make avalable across the whole program
@@ -14,13 +14,13 @@ static CONFIG: OnceLock<Config> = OnceLock::new();
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     set_args(&args);
-    draw_tree(get_args().rows);
+    draw_tree(config().rows);
 }
 
 // Populate all of the configuration options
 fn set_args(args: &[String]) {
 
-    let mut rows: u32 = 0; // -r
+    let mut rows: u32 = 10; // -r, defaults to 10
     let mut star: bool = false; // -s
     let mut color: bool = false; // -c
 
@@ -40,15 +40,15 @@ fn set_args(args: &[String]) {
     }
 
     let config = Config {
-        rows: rows,
         star: star,
         color: color,
+        rows: rows,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
 }
 
-fn get_args() -> &'static Config {
+fn config() -> &'static Config {
     CONFIG.get().expect("set_args() must be called first")
 }
 
@@ -82,7 +82,7 @@ fn gen_part() -> String {
     let rand_num: u8 = rng().random_range(1..=100);
     let mut part: String = String::new();
 
-    if get_args().color {
+    if config().color {
         if (0..=81).contains(&rand_num) {
             part.push_str("\x1b[32m`\x1b[0m");
         } else {
