@@ -6,6 +6,7 @@ struct Config {
     star:        bool,
     color:       bool,
     rows:        u32,
+    fullscreen:  bool,
 }
 
 // Make avalable across the whole program
@@ -23,6 +24,7 @@ fn set_args(args: &[String]) {
     let mut rows: u32 = 10; // -r, defaults to 10
     let mut star: bool = false; // -s
     let mut color: bool = false; // -c
+    let mut fullscreen: bool = false; // -f
 
     for (index, arg) in args.iter().enumerate() {
         if arg == "-r" || arg == "--rows" {
@@ -34,6 +36,8 @@ fn set_args(args: &[String]) {
             star = true
         } else if arg == "-c" || arg == "--color" || arg == "--colour" {
             color = true;
+        } else if arg == "-f" || arg == "-fullscreen" {
+            fullscreen = true
         } else if arg == "-h" || arg == "--help" {
             println!("Sorry i cant help you")
         }
@@ -43,6 +47,7 @@ fn set_args(args: &[String]) {
         star: star,
         color: color,
         rows: rows,
+        fullscreen: fullscreen,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
