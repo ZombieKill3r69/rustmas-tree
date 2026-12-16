@@ -6,7 +6,8 @@ struct Config {
     star:        bool,
     fullscreen:  bool,
     rows:        u32,
-    refresh:  f32,
+    refresh:     f32,
+    style:       String,
 }
 
 // Make avalable across the whole program
@@ -26,6 +27,7 @@ fn set_config(args: &[String]) {
     let mut fullscreen: bool = false; // -f
     let mut rows: u32 = 10; // -r, defaults to 10
     let mut refresh: f32 = 1.0;
+    let mut style: String = String::from("default");
 
     // Iterate through the vector and look for flags
     for (index, arg) in args.iter().enumerate() {
@@ -39,6 +41,11 @@ fn set_config(args: &[String]) {
                 .get(index + 1)
                 .and_then(|arg| arg.trim().parse::<f32>().ok())
                 .unwrap_or(1.0);
+        } else if arg == "-T" || arg == "--type" {
+            style = args
+                .get(index + 1)
+                .unwrap_or(&String::from("default"))
+                .to_string();
         } else if arg == "-s" || arg == "--star" {
             star = true
         } else if arg == "-f" || arg == "--fullscreen" {
@@ -50,10 +57,11 @@ fn set_config(args: &[String]) {
     }
 
     let config = Config {
-        star: star,
+        star:       star,
         fullscreen: fullscreen,
-        rows: rows,
-        refresh: refresh,
+        rows:       rows,
+        refresh:    refresh,
+        style:      format,
     };
 
     CONFIG.set(config).expect("CONFIG was already set");
@@ -68,8 +76,8 @@ fn animation_loop() {
 
     loop {
         clear_terminal();
-        stdout().write_all(frame.as_bytes());
-        stdout().lock().flush();
+        stdout().write_all(frame.as_bytes()).unwrap();
+        stdout().lock().flush().unwrap();
         frame = randomize_light_color(frame);
         sleep(Duration::from_secs_f32(config().refresh));
     }
