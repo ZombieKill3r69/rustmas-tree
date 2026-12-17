@@ -41,11 +41,11 @@ fn set_config(args: &[String]) {
                 .get(index + 1)
                 .and_then(|arg| arg.trim().parse::<f32>().ok())
                 .unwrap_or(1.0);
-        } else if arg == "-T" || arg == "--type" {
+        } else if arg == "--style" {
             style = args
                 .get(index + 1)
                 .unwrap_or(&String::from("default"))
-                .to_string();
+                .to_string()
         } else if arg == "-s" || arg == "--star" {
             star = true
         } else if arg == "-f" || arg == "--fullscreen" {
@@ -72,7 +72,11 @@ fn config() -> &'static Config {
 }
 
 fn animation_loop() {
-    let mut frame: String = gen_tree();
+    let mut frame: String = match config().style.as_str() {
+        "default" => gen_default_tree(),
+        "cool"    => gen_cool_tree(),
+        _         => AHHHHHHH_PANIC(),
+    };
 
     loop {
         clear_terminal();
@@ -83,7 +87,7 @@ fn animation_loop() {
     }
 }
 
-fn gen_tree() -> String {
+fn gen_default_tree() -> String {
 
     let rows: u32 = config().rows;
     let mut tree: String = String::new();
@@ -105,6 +109,43 @@ fn gen_tree() -> String {
 
         // Add tree
         for _ in 0..(2 * row - 1) {
+            tree.push_str(&gen_part());
+        }
+
+        tree.push('\n'); // Newline becuase println! is not used
+    }
+
+    // Draw pot/stump
+    for _ in 1..calc_trunc_offset(rows) {
+        print!(" ")
+    }
+    tree.push('#');
+
+    return tree
+}
+
+fn gen_cool_tree() -> String {
+
+    let rows: u32 = config().rows;
+    let mut tree: String = String::new();
+
+    // Draw tree
+    for row in 1..=rows {
+        tree.push_str("\x1b[2K");
+
+        // Add star if needed
+        if row == 1 && config().star {
+            tree.push_str(&draw_star(rows - row));
+            continue;
+        }
+
+        // Add whitespace buffer
+        for _ in 0..(rows.saturating_sub((row - 1) / 2 + 1)) + u32::from(row == 1) {
+            tree.push(' ');
+        }
+
+        // Add tree
+        for _ in 0..(2 * (row / 2) + 1) {
             tree.push_str(&gen_part());
         }
 
@@ -171,5 +212,13 @@ fn randomize_light_color(input: String) -> String {
 
 fn clear_terminal() {
     print!("\x1B[2J\x1B[H");
+}
+
+#[allow(unreachable_code)]
+#[allow(non_snake_case)]
+fn AHHHHHHH_PANIC() -> String {
+    println!("I dont think that you know what you are doing becuase that was not correct");
+    exit(0x6969);
+    String::from("Please stop doing that")
 }
 
